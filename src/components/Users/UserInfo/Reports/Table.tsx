@@ -287,7 +287,7 @@ export default function UserReports() {
     if (isLoading) {
         return (
             <UserInfo>
-                <p className="font-semibold mt-4">Loading your records</p>
+                <p className="font-semibold mt-4 hidden">Loading your records</p>
             </UserInfo>
         );
     }

@@ -44,6 +44,7 @@ function AppRoutes() {
     const is_staff = currentUser?.user_type === "staff";
     const is_super = currentUser?.user_type === "super";
     const has_permission = currentUser?.has_permission;
+    const lacks_permission = !has_permission;
     const admin_view = currentUser?.admin_view
 
     return (
@@ -60,12 +61,12 @@ function AppRoutes() {
                     {/* Common Routes for All Authenticated Users */}
                     <Route path="/" element={
                         is_admin ? (admin_view ? <CompanyOverview />: <UserReports />) :
-                        is_staff ? <UserReports /> : <Home />
+                        (is_staff && !has_permission) ? <UserReports /> : <Home />
                     } />
 
                     <Route path="/profile" element={<UserReports />} />
                     {is_admin && has_permission && (
-                        <Route path={admin_view ? "/profile/teams": "/teams"} element={<UserTeamLayout />}>
+                        <Route path={admin_view ? "/profile/teams": "/"} element={<UserTeamLayout />}>
                             <Route index element={<UserTeams />} />
                             <Route path=":id" element={<UserTeamMembers />} />
                             <Route path=":id/records" element={<UserTeamRecords />} />
@@ -74,7 +75,7 @@ function AppRoutes() {
 
                     {/* Staff User Routes */}
                     {is_staff && has_permission && (
-                        <Route path="/teams" element={<UserTeamLayout />}>
+                        <Route path="/" element={<UserTeamLayout />}>
                             <Route index element={<UserTeams />} />
                             <Route path=":id" element={<UserTeamMembers />} />
                             <Route path=":id/records" element={<UserTeamRecords />} />

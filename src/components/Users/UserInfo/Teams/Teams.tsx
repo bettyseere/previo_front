@@ -11,7 +11,7 @@ export default function UserTeams(){
 
     const default_nav = [
         {name: "Team Members", path: is_staff ? "/": "/"},
-        {name: "Athlete Records", path: is_staff ? "/teams": "/teams"},
+        {name: "Athlete Records", path: is_staff ? "/": "/"},
     ]
 
     user_teams.forEach(team =>
@@ -28,7 +28,7 @@ export default function UserTeams(){
             cell: ({ cell, row }) => {
                 const { role, id, name} = row.original;
                 // const href = is_staff ? `/teams/${id}?label=${name}`: `/profile/teams/${id}?label=${name}`;
-                const href = `/teams/${id}?label=${name}`;
+                const href = `/${id}?label=${name}`;
 
                 return (
                     <div onClick={()=>localStorage.setItem("current_team", name)} className="text-secondary font-semibold">

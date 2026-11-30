@@ -32,8 +32,8 @@ export default function UserTeamMembers(){
         } = useApiGet(["team_members", team_id], ()=>get_team_members(team_id))
 
     const default_nav = [
-        {name: "Team Members", path: is_staff ? "/teams/"+team_id: "/teams/"+team_id},
-        {name: "Team Records", path: is_staff ? "/teams/"+team_id+"/records": "/teams/"+team_id+"/records"}
+        {name: "Team Members", path: is_staff ? "/"+team_id: "/"+team_id},
+        {name: "Team Records", path: is_staff ? "/"+team_id+"/records": "//"+team_id+"/records"}
     ]
 
 
@@ -114,7 +114,7 @@ export default function UserTeamMembers(){
             {hidePopup.show && popup}
             <UserInfo nav_items={default_nav}>
                 {data && <div className="">
-                    <Table data={data_to_render} actionBtn={button} columns={table_columns} initialPageSize={10} entity_name={team_name ? team_name : "Team members"} searchMsg={"Search Team Members"} back_path="/teams" />
+                    <Table data={data_to_render} actionBtn={button} columns={table_columns} initialPageSize={10} entity_name={team_name ? team_name : "Team members"} searchMsg={"Search Team Members"} back_path="/" />
                 </div>}
             </UserInfo>
         </div>

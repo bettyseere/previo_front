@@ -41,8 +41,8 @@ export default function UserTeamRecords() {
   const access_type = user_team?.access_type;
 
   const default_nav = useMemo(() => [
-    { name: "Team Members", path: is_staff ? "/teams/" + team_id : "/teams/" + team_id },
-    { name: "Team Records", path: is_staff ? "/teams/" + team_id + "/records" : "/teams/" + team_id + "/records" },
+    { name: "Team Members", path: is_staff ? "/" + team_id : "/" + team_id },
+    { name: "Team Records", path: is_staff ? "/" + team_id + "/records" : "/" + team_id + "/records" },
   ], [is_staff, team_id]);
 
   const { data, isLoading, isError, error, refetch } = useApiGet(
