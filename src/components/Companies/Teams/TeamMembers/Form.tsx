@@ -40,7 +40,7 @@ export default function TeamMembersForm({team_id, added_athletes}: athletes) {
         ]
 
     const handle_create_more_athletes = () => {
-        navigate("/athletes")
+        navigate("/"+team_id)
         handleHidePopup({show: true, type: "create"})
     }
 

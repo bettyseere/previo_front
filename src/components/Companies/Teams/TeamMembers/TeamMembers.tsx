@@ -19,6 +19,7 @@ export default function TeamMembers(){
     const [dataToSelect, seTDataToSelect] = useState([])
     const {hidePopup, handleHidePopup} = usePopup()
     let team_id = useParams().id
+    console.log(team_id, "This is the team id")
     // setNoMembers(false)
 
     let {
