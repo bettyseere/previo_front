@@ -40,9 +40,18 @@ export default function TeamMembersForm({team_id, added_athletes}: athletes) {
         ]
 
     const handle_create_more_athletes = () => {
-        navigate("/"+team_id)
-        handleHidePopup({show: true, type: "create"})
-    }
+    // I need this to go to the athletes page first and then trigger the invite popup when on that page.
+    // however, I can't navigate to /athletes because it is read as a path parameter so maybe I have to do something about the routing.
+    navigate("/athletes")
+    handleHidePopup({
+        show: true,
+        type: "create",
+        data: {
+            roles: roles,
+            access_types: access_types
+        }
+    });
+};
 
     if (isAthletesLoading) {
         return <Popup><div  className="text-2xl font-bold text-secondary bg-white p-4 w-[20rem]">Fetching athletes...</div></Popup>

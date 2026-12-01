@@ -33,7 +33,7 @@ export default function UserTeamMembers(){
 
     const default_nav = [
         {name: "Team Members", path: is_staff ? "/"+team_id: "/"+team_id},
-        {name: "Team Records", path: is_staff ? "/"+team_id+"/records": "//"+team_id+"/records"}
+        {name: "Team Records", path: is_staff ? "/"+team_id+"/records": "/"+team_id+"/records"}
     ]
 
 
