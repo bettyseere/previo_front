@@ -1,87 +1,63 @@
-const normalize = (str) => str.trim().toLowerCase();
 
-export const computeRSI = (group) => {
+const normalize = (str: string) => str.trim().toLowerCase();
+
+const CONTACT_TIME_ID = "f5daa493-5054-4ad2-97b0-d9db95e7cdd6";
+const FLIGHT_TIME_ID = "d4ebb79e-a0a8-4550-8bc4-e4336b8490a3";
+const FLIGHT_DISTANCE_ID = "73e0ac8f-b5e8-44f3-9557-2db5bb98c8ce";
+
+export const computeRSI = (group: any[]) => {
     if (group.length < 2) return;
 
-    // f5daa493-5054-4ad2-97b0-d9db95e7cdd6 contact time id
-    // d4ebb79e-a0a8-4550-8bc4-e4336b8490a3 flight time id
-    let sliced = group;
-    if (group.length < 2) {
-        // sliced = group.slice(1, -1);
-        sliced = group
-
-        // Copy attributes from group[0] to sliced[0] (except measurement-specific properties)
-        const firstItem = group[0];
-        const firstSlicedItem = sliced[0];
-
-        // Preserve all non-measurement attributes from the first group item
-        Object.keys(firstItem).forEach(key => {
-            // Skip measurement-specific properties that should not be copied
-            if (!['measurement', 'measurement_id', 'results', 'rsi', 'ft', 'power', 'pat', 'vfin', 'a_const'].includes(key)) {
-                firstSlicedItem[key] = firstItem[key];
-            }
-        });
-
-        // Mark first and last items for removal
-        // group[0]._shouldRemove = true;
-        // group[group.length - 1]._shouldRemove = true;
-    }
+    const sliced = group;
 
     for (let i = 0; i < sliced.length - 1; i++) {
         const a = sliced[i];
         const b = sliced[i + 1];
 
-        // Skip if either row is already marked as skipped
-        // if (a._shouldRemove || b._shouldRemove) continue;
+        const measA = normalize(a.measurement_id);
+        const measB = normalize(b.measurement_id);
 
-        if (
-            normalize(a.measurement_id) === "d4ebb79e-a0a8-4550-8bc4-e4336b8490a3" &&
-            normalize(b.measurement_id) === "f5daa493-5054-4ad2-97b0-d9db95e7cdd6"
-        ) {
+        // Flight Time + Contact Time
+        if (measA === FLIGHT_TIME_ID && measB === CONTACT_TIME_ID) {
             b.rsi = a.results / b.results;
-            b.ft = a.results; // Store the flight time value
-
-            // Preserve exercise start flag
+            b.ft = a.results;
             b.start = a.start || b.start;
+
+            // Both records belong to the surviving row
+            b._paired_ids = [a.id, b.id];
 
             a._shouldRemove = true;
         }
 
-        if (
-            normalize(a.measurement_id) === "f5daa493-5054-4ad2-97b0-d9db95e7cdd6" &&
-            normalize(b.measurement_id) === "d4ebb79e-a0a8-4550-8bc4-e4336b8490a3"
-        ) {
+        // Contact Time + Flight Time
+        if (measA === CONTACT_TIME_ID && measB === FLIGHT_TIME_ID) {
             a.rsi = b.results / a.results;
-            a.ft = b.results; // Store the flight time value
-
-            // Preserve exercise start flag
+            a.ft = b.results;
             a.start = a.start || b.start;
+
+            a._paired_ids = [a.id, b.id];
 
             b._shouldRemove = true;
         }
 
-        if (
-            normalize(a.measurement_id) === "f5daa493-5054-4ad2-97b0-d9db95e7cdd6" &&
-            normalize(b.measurement_id) === "73e0ac8f-b5e8-44f3-9557-2db5bb98c8ce"
-        ) {
-            a.fd = b.results; // Store the flight distance value
+        // Contact Time + Flight Distance
+        if (measA === CONTACT_TIME_ID && measB === FLIGHT_DISTANCE_ID) {
+            a.fd = b.results;
             a.fd_units = b.units;
-
-            // Preserve exercise start flag
             a.start = a.start || b.start;
+
+            a._paired_ids = [a.id, b.id];
 
             b._shouldRemove = true;
         }
 
-        if (
-            normalize(b.measurement_id) === "f5daa493-5054-4ad2-97b0-d9db95e7cdd6" &&
-            normalize(a.measurement_id) === "73e0ac8f-b5e8-44f3-9557-2db5bb98c8ce"
-        ) {
-            b.fd = a.results; // Store the flight distance value
-            b.fd_units = b.units;
-
-            // Preserve exercise start flag
+        // Flight Distance + Contact Time
+        if (measB === CONTACT_TIME_ID && measA === FLIGHT_DISTANCE_ID) {
+            b.fd = a.results;
+            b.fd_units = a.units;
             b.start = a.start || b.start;
+
+            b._paired_ids = [a.id, b.id];
 
             a._shouldRemove = true;
         }
@@ -89,13 +65,10 @@ export const computeRSI = (group) => {
 };
 
 
-export const computePower = (group) => {
+export const computePower = (group: any[]) => {
     if (group.length < 2) return;
 
-    // slice middle rows if group is large
-    let sliced = group.length > 2 ? group.slice(1, -1) : group;
-    // wanna use whole thing
-    sliced = group
+    const sliced = group;
 
     for (let i = 0; i < sliced.length - 1; i++) {
         const a = sliced[i];
@@ -105,22 +78,30 @@ export const computePower = (group) => {
         const measB = normalize(b.measurement_id);
 
         if (
-            (measA === "f5daa493-5054-4ad2-97b0-d9db95e7cdd6" && measB === "d4ebb79e-a0a8-4550-8bc4-e4336b8490a3") ||
-            (measA === "d4ebb79e-a0a8-4550-8bc4-e4336b8490a3" && measB === "f5daa493-5054-4ad2-97b0-d9db95e7cdd6")
+            (measA === CONTACT_TIME_ID && measB === FLIGHT_TIME_ID) ||
+            (measA === FLIGHT_TIME_ID && measB === CONTACT_TIME_ID)
         ) {
-            let contactTime = measA === "f5daa493-5054-4ad2-97b0-d9db95e7cdd6" ? a.results : b.results;
-            let flightTime = measA === "d4ebb79e-a0a8-4550-8bc4-e4336b8490a3" ? a.results : b.results;
-            const g = 9.806
-            const pc = 1
+            const contactTime =
+                measA === CONTACT_TIME_ID ? a.results : b.results;
 
-            const vfin_val = vfin(flightTime / 1000, g)
-            const a_val = a_const(a.parent_activity_id, contactTime / 1000, vfin_val)
+            const flightTime =
+                measA === FLIGHT_TIME_ID ? a.results : b.results;
+
+            const g = 9.806;
+            const pc = 1;
+
+            const vfin_val = vfin(flightTime / 1000, g);
+            const a_val = a_const(
+                a.parent_activity_id,
+                contactTime / 1000,
+                vfin_val
+            );
+
             const power = (pc * ((a_val + g) * 1.6) * vfin_val) / 2;
 
-            if (measA === "f5daa493-5054-4ad2-97b0-d9db95e7cdd6") {
+            if (measA === CONTACT_TIME_ID) {
                 a.power = power;
-            }
-            else {
+            } else {
                 b.power = power;
             }
         }
@@ -128,11 +109,10 @@ export const computePower = (group) => {
 };
 
 
-export const computePat = (group) => {
+export const computePat = (group: any[]) => {
     if (group.length < 2) return;
 
-    let sliced = group.length > 2 ? group.slice(1, -1) : group;
-    sliced = group
+    const sliced = group;
 
     for (let i = 0; i < sliced.length - 1; i++) {
         const a = sliced[i];
@@ -141,23 +121,30 @@ export const computePat = (group) => {
         const measA = normalize(a.measurement_id);
         const measB = normalize(b.measurement_id);
 
-        const contact_id = "f5daa493-5054-4ad2-97b0-d9db95e7cdd6";
-        const flight_id = "d4ebb79e-a0a8-4550-8bc4-e4336b8490a3";
-
         if (
-            (measA === contact_id && measB === flight_id) ||
-            (measA === flight_id && measB === contact_id)
+            (measA === CONTACT_TIME_ID && measB === FLIGHT_TIME_ID) ||
+            (measA === FLIGHT_TIME_ID && measB === CONTACT_TIME_ID)
         ) {
-            let contactTime = (measA === contact_id ? a.results : b.results) / 1000;
-            let flightTime = (measA === flight_id ? a.results : b.results) / 1000;
+            const contactTime =
+                (measA === CONTACT_TIME_ID ? a.results : b.results) / 1000;
+
+            const flightTime =
+                (measA === FLIGHT_TIME_ID ? a.results : b.results) / 1000;
+
             const pc = 1;
             const g = 9.806;
 
-            const vfin_val = vfin(flightTime, g)
-            const a_val = a_const(a.parent_activity_id, contactTime, vfin_val)
-            const pat = ((pc * (a_val + g)) * 1.6) / g
+            const vfin_val = vfin(flightTime, g);
 
-            if (measA === contact_id) {
+            const a_val = a_const(
+                a.parent_activity_id,
+                contactTime,
+                vfin_val
+            );
+
+            const pat = ((pc * (a_val + g)) * 1.6) / g;
+
+            if (measA === CONTACT_TIME_ID) {
                 a.pat = pat;
             } else {
                 b.pat = pat;
@@ -167,21 +154,30 @@ export const computePat = (group) => {
 };
 
 
-const activity_percentage_mapping = {
+const activity_percentage_mapping: Record<string, number> = {
     "8ee36943-154d-4a39-a81a-be8fb9fe4fc0": 0.58,
     "af550580-8db6-49b5-b855-3da4a8f334e9": 0.77,
     "335df26d-6968-45f5-a7f9-19ac37ff0609": 0.58
-}
+};
 
-const vfin = (ft, g) => g * (ft / 2)
+
+const vfin = (ft: number, g: number) => g * (ft / 2);
+
 
 // A = Vfin / (x%tc)
-const a_const = (activity_id, ct, vfin) => {
+const a_const = (
+    activity_id: string,
+    ct: number,
+    vfin: number
+) => {
     const percentage = activity_percentage_mapping[activity_id];
+
     return vfin / (percentage * ct);
 };
 
-export const impulse = (pc, ft) => {
-    const g = 9.806
-    return pc * vfin(ft, g)
-}
+
+export const impulse = (pc: number, ft: number) => {
+    const g = 9.806;
+
+    return pc * vfin(ft, g);
+};
