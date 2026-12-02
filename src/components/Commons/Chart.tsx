@@ -45,6 +45,8 @@ interface ChartProps<T> {
     seriesKey?: keyof T;
     seriesNameKey?: keyof T;
     aggregation?: Aggregation;
+    /** Pixels of other UI on the page (nav, headers, footers) so the chart fits in 100vh. */
+    heightOffset?: number;
 }
 
 const SERIES_COLORS = [
@@ -228,7 +230,8 @@ export default function Chart<T extends Record<string, any>>({
     defaultSelection = {},
     seriesKey,
     seriesNameKey,
-    aggregation = "sum"
+    aggregation = "sum",
+    heightOffset = 300
 }: ChartProps<T>) {
     const [chartType, setChartType] = useState<"bar" | "line">(defaultChartType);
     const [filters, setFilters] = useState<Record<string, string>>(defaultFilter);
@@ -655,8 +658,13 @@ export default function Chart<T extends Record<string, any>>({
     /* -------------------------------- render ------------------------------ */
 
     return (
-        <div className="w-full rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
-            <style>{`.chart-no-focus *:focus, .chart-no-focus *:focus-visible { outline: none !important; }`}</style>
+        <div
+            className="w-full rounded-lg border border-gray-200 bg-white p-3 shadow-sm"
+            style={{
+                ["--chart-h" as any]: `clamp(300px, calc(100vh - ${heightOffset}px), 720px)`
+            }}
+        >
+            <style>{`.chart-no-focus *:focus, .chart-no-focus *:focus-visible { outline: none !important; } .chart-panel { max-height: 14rem; } @media (min-width: 1024px) { .chart-panel { height: var(--chart-h); max-height: none; } }`}</style>
             {/* Toolbar */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                 <div className="flex items-center gap-1">
@@ -762,7 +770,7 @@ export default function Chart<T extends Record<string, any>>({
                 <div
                     ref={chartBoxRef}
                     className="chart-no-focus min-w-0 flex-1"
-                    style={{ height: "clamp(380px, 72vh, 860px)" }}
+                    style={{ height: "var(--chart-h)" }}
                 >
                     {count === 0 ? (
                         <div className="flex h-full items-center justify-center text-sm text-gray-500">
@@ -818,8 +826,7 @@ export default function Chart<T extends Record<string, any>>({
 
                 {/* Side panel: readout + legend (stacks under the chart on small screens) */}
                 <div
-                    className="flex w-full shrink-0 flex-col gap-3 lg:w-72"
-                    style={{ maxHeight: "clamp(380px, 72vh, 860px)" }}
+                    className="chart-panel flex w-full shrink-0 flex-col gap-3 lg:w-72"
                 >
                     {/* Readout */}
                     <div className="flex min-h-0 flex-1 flex-col rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-xs">

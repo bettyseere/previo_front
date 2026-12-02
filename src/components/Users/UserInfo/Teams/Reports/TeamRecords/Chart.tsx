@@ -229,6 +229,9 @@ export default function TeamDataChart({
                         : metric.label
                 }
                 action_btn={action_btn}
+                // Space taken by the page nav, metric selector, toolbar and footer.
+                // Raise it if the page still scrolls, lower it if there's spare room.
+                heightOffset={400}
             />
 
             <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-gray-500">
